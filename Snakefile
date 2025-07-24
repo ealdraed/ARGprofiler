@@ -62,9 +62,9 @@ def build_inputs(jsonFile, local_folder='local_reads'):
             os.makedirs(dest_dir, exist_ok=True)
             cmd = cmd_paired_template.format(
                 os.path.realpath(paired_files[0]),
-                os.path.join(dest_dir, os.path.basename(paired_files[0])),
+                os.path.join(dest_dir, paired_id + "_1.fastq.gz"),
                 os.path.realpath(paired_files[1]),
-                os.path.join(dest_dir, os.path.basename(paired_files[1])),
+                os.path.join(dest_dir, paired_id + "_2.fastq.gz"),
                 os.path.join(dest_dir, paired_id)
                 
             )
@@ -83,7 +83,7 @@ def build_inputs(jsonFile, local_folder='local_reads'):
             os.makedirs(dest_dir, exist_ok=True)
             cmd = cmd_single_template.format(
                 os.path.realpath(single_files[0]),
-                os.path.join(dest_dir, os.path.basename(single_files[0])),
+                os.path.join(dest_dir, single_id + ".fastq.gz"),
                 os.path.join(dest_dir, single_id)
             )
             subprocess.run(cmd, shell=True)
