@@ -99,21 +99,19 @@ rule kma_paired_end_reads_panRes:
 		read_1=ancient("results/trimmed_reads/paired_end/{paired_reads}/{paired_reads}_1.trimmed.fastq"),
 		read_2=ancient("results/trimmed_reads/paired_end/{paired_reads}/{paired_reads}_2.trimmed.fastq"),
 		read_3=ancient("results/trimmed_reads/paired_end/{paired_reads}/{paired_reads}_singleton.trimmed.fastq"),
-		check_file_db_panres="prerequisites/db_panres/check_file_index_db_panres.txt"
+		check_file_db_panres="prerequisites/db_panres/check_file_index_db_panres.txt",
+		mapstat_table="prerequisites/db_panres/panres_lengths.tsv"
 	output:
 		"results/kma_panres/paired_end/{paired_reads}/{paired_reads}.res",
 		"results/kma_panres/paired_end/{paired_reads}/{paired_reads}.mat.gz",
-		"results/kma_panres/paired_end/{paired_reads}/{paired_reads}.mapstat",
 		"results/kma_panres/paired_end/{paired_reads}/{paired_reads}.bam",
-		"results/kma_panres/paired_end/{paired_reads}/{paired_reads}.mapstat.filtered",
+		mapstat="results/kma_panres/paired_end/{paired_reads}/{paired_reads}.mapstat",
+		mapstat_filtered="results/kma_panres/paired_end/{paired_reads}/{paired_reads}.mapstat.filtered",
 		check_file_kma_panres="results/kma_panres/paired_end/{paired_reads}/{paired_reads}_check_file_kma.txt"
 	params:
 		db="prerequisites/db_panres/panres",
 		outdir="results/kma_panres/paired_end/{paired_reads}/{paired_reads}",
 		kma_params=config["kma_params_panres"],
-		mapstat="results/kma_panres/paired_end/{paired_reads}/{paired_reads}.mapstat",
-		mapstat_filtered="results/kma_panres/paired_end/{paired_reads}/{paired_reads}.mapstat.filtered",
-		mapstat_table="prerequisites/db_panres/panres_lengths.tsv",
 		time=config["time_path"]
 	envmodules:
 		"tools",
@@ -128,10 +126,10 @@ rule kma_paired_end_reads_panRes:
 		"results/kma_panres/paired_end/{paired_reads}/{paired_reads}.log"
 	shell:
 		"""
-		{params.time} -v --output=results/kma_panres/paired_end/{wildcards.paired_reads}/{wildcards.paired_reads}.bench kma -ipe {input.read_1} {input.read_2} -i {input.read_3} -o {params.outdir} -t_db {params.db} {params.kma_params} -t {threads} 2> {log} |samtools fixmate -m - -|samtools view -u -bh -F 4|samtools sort -o results/kma_panres/paired_end/{wildcards.paired_reads}/{wildcards.paired_reads}.bam 2>> {log}
+		{params.time} -v --output=results/kma_panres/paired_end/{wildcards.paired_reads}/{wildcards.paired_reads}.bench kma -ipe {input.read_1} {input.read_2} -i {input.read_3} -o {params.outdir} -t_db {params.db} {params.kma_params} -t {threads} 2> {log} | samtools fixmate -m - - | samtools view -u -bh -F 4 | samtools sort -o results/kma_panres/paired_end/{wildcards.paired_reads}/{wildcards.paired_reads}.bam 2>> {log}
 		rm results/kma_panres/paired_end/{wildcards.paired_reads}/*.aln 
 		gzip -f results/kma_panres/paired_end/{wildcards.paired_reads}/{wildcards.paired_reads}.fsa 2>> {log}
-		Rscript prerequisites/mapstat_filtering/mapstatFilters.R -i {params.mapstat} -o {params.mapstat_filtered} -r {params.mapstat_table} 2>> {log}
+		Rscript prerequisites/mapstat_filtering/mapstatFilters.R -i {output.mapstat} -o {output.mapstat_filtered} -r {input.mapstat_table} 2>> {log}
 		touch {output.check_file_kma_panres}
 		"""
 

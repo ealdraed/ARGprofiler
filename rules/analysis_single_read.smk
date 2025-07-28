@@ -88,21 +88,19 @@ rule kma_single_end_reads_panRes:
 	"""
 	input: 
 		read=ancient("results/trimmed_reads/single_end/{single_reads}/{single_reads}.trimmed.fastq"),
-		check_file_db="prerequisites/db_panres/check_file_index_db_panres.txt"
+		check_file_db="prerequisites/db_panres/check_file_index_db_panres.txt",
+		mapstat_table="prerequisites/db_panres/panres_lengths.tsv"
 	output:
 		"results/kma_panres/single_end/{single_reads}/{single_reads}.res",
 		"results/kma_panres/single_end/{single_reads}/{single_reads}.mat.gz",
-		"results/kma_panres/single_end/{single_reads}/{single_reads}.mapstat",
 		"results/kma_panres/single_end/{single_reads}/{single_reads}.bam",
-		"results/kma_panres/single_end/{single_reads}/{single_reads}.mapstat.filtered",
+		mapstat="results/kma_panres/single_end/{single_reads}/{single_reads}.mapstat",
+		mapstat_filtered="results/kma_panres/single_end/{single_reads}/{single_reads}.mapstat.filtered",
 		check_file_kma_panres="results/kma_panres/single_end/{single_reads}/{single_reads}_check_file_kma.txt"
 	params:
 		db="prerequisites/db_panres/panres",
 		outdir="results/kma_panres/single_end/{single_reads}/{single_reads}",
 		kma_params=config["kma_params_panres"],
-		mapstat="results/kma_panres/single_end/{single_reads}/{single_reads}.mapstat",
-		mapstat_filtered="results/kma_panres/single_end/{single_reads}/{single_reads}.mapstat.filtered",
-		mapstat_table="prerequisites/db_panres/panres_lengths.tsv",
 		time=config["time_path"]
 	envmodules:
 		"tools",
@@ -117,10 +115,10 @@ rule kma_single_end_reads_panRes:
 		"results/kma_panres/single_end/{single_reads}/{single_reads}.log"
 	shell:
 		"""
-		{params.time} -v --output=results/kma_panres/single_end/{wildcards.single_reads}/{wildcards.single_reads}.bench kma -i {input.read} -o {params.outdir} -t_db {params.db} {params.kma_params} -t {threads} 2> {log} |samtools fixmate -m - -|samtools view -u -bh -F 4|samtools sort -o results/kma_panres/single_end/{wildcards.single_reads}/{wildcards.single_reads}.bam 2> {log}
+		{params.time} -v --output=results/kma_panres/single_end/{wildcards.single_reads}/{wildcards.single_reads}.bench kma -i {input.read} -o {params.outdir} -t_db {params.db} {params.kma_params} -t {threads} 2> {log} | samtools fixmate -m - - | samtools view -u -bh -F 4 | samtools sort -o results/kma_panres/single_end/{wildcards.single_reads}/{wildcards.single_reads}.bam 2> {log}
 		rm results/kma_panres/single_end/{wildcards.single_reads}/*.aln
 		gzip -f results/kma_panres/single_end/{wildcards.single_reads}/{wildcards.single_reads}.fsa
-		Rscript prerequisites/mapstat_filtering/mapstatFilters.R -i {params.mapstat} -o {params.mapstat_filtered} -r {params.mapstat_table}
+		Rscript prerequisites/mapstat_filtering/mapstatFilters.R -i {output.mapstat} -o {output.mapstat_filtered} -r {input.mapstat_table}
 		touch {output.check_file_kma_panres}
 		"""
 
