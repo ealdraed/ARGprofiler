@@ -28,7 +28,7 @@ rule fetch_db_panres_meta:
     shell:
         """
         {params.time} -v --output=prerequisites/db_panres/fetch_panres_meta.bench wget {params.zenodo_url} -P prerequisites/db_panres > {log}
-        grep 'gene_length' {params.meta} | cut -f1,3 >> {output.glengths}
+        grep 'gene_length' {params.meta} | cut -f2,4 >> {output.glengths}
         rm {params.meta}
         """
         
@@ -54,13 +54,13 @@ rule index_db_panres:
 
 rule fetch_db_mOTUs:
     output:
-        "prerequisites/db_motus/db_mOTU_v3.0.1.tar.gz"
+        "prerequisites/db_motus/db_mOTU_v3.1.0.tar.gz"
     params:
         zenodo_url=config["zenodo_motus_tar"],
         time=config["time_path"],
     threads: 1
     log:
-        "prerequisites/db_motus/db_mOTU_v3.0.1.log"
+        "prerequisites/db_motus/db_mOTU_v3.1.0.log"
     shell:
         """
         {params.time} -v --output=prerequisites/db_motus/fetch_mOTUs.bench wget {params.zenodo_url} -P prerequisites/db_motus >> {log}
@@ -68,7 +68,7 @@ rule fetch_db_mOTUs:
 
 rule index_db_mOTUs:
     input:
-        "prerequisites/db_motus/db_mOTU_v3.0.1.tar.gz"
+        "prerequisites/db_motus/db_mOTU_v3.1.0.tar.gz"
     output:
         check_file_index="prerequisites/db_motus/check_file_index_db_mOTUs.txt"
     envmodules:
