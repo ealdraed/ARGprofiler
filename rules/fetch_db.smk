@@ -48,7 +48,7 @@ rule index_db_panres:
         "prerequisites/db_panres/panres_index.log"
     shell:
         """
-        {params.time} -v --output=index_panres.bench kma index -i {input} -o prerequisites/db_panres/panres 2> {log}
+        {params.time} -v --output=prerequisites/db_panres/index_panres.bench kma index -i {input} -o prerequisites/db_panres/panres 2> {log}
         touch {output.check_file_index}
         """
 
